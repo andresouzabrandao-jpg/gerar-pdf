@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Cuidado Materno — Gerar Material</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --plum:#4b133a;--plum-mid:#7a3060;--mauve:#9b6e74;
+  --mauve-lt:#e8d8db;--linen:#cdbcb5;--linen-lt:#f5f0ed;
+  --burg:#3d0f2c;--cream:#faf7f5;--white:#fff;
+  --text:#2c1a1a;--muted:#8a7070;--border:#e0d4d0;
+  --r:10px;--sans:'DM Sans',sans-serif;--serif:'Cormorant Garamond',Georgia,serif;
+}
+body{font-family:var(--sans);background:var(--cream);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{background:var(--plum);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-brand{padding:32px 24px 24px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-logo{font-family:var(--serif);font-size:22px;color:var(--white);letter-spacing:.03em;line-height:1.2}
+.sb-tagline{font-size:11px;color:var(--mauve-lt);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.sb-progress{height:3px;background:rgba(255,255,255,.12);margin:20px 24px 0;border-radius:2px;overflow:hidden}
+.sb-progress-fill{height:100%;background:var(--mauve);border-radius:2px;transition:width .4s ease}
+nav{padding:20px 0;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 24px;cursor:pointer;color:rgba(255,255,255,.45);font-size:13px;border-left:3px solid transparent;transition:all .2s;user-select:none}
+.nav-item:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.04)}
+.nav-item.active{color:var(--white);border-left-color:var(--mauve);background:rgba(255,255,255,.07);font-weight:500}
+.nav-item.done{color:rgba(255,255,255,.6)}
+.nav-dot{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;transition:background .2s;color:rgba(255,255,255,.5)}
+.nav-item.active .nav-dot{background:var(--mauve);color:var(--white)}
+.nav-item.done .nav-dot{background:rgba(155,110,116,.4);color:var(--white)}
+.sb-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:rgba(255,255,255,.3);line-height:1.8}
+.main{padding:40px 52px 80px;max-width:820px}
+.section{display:none}
+.section.active{display:block}
+.panel-hd{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.step-pill{display:inline-flex;align-items:center;gap:5px;background:var(--mauve-lt);color:var(--plum);font-size:10.5px;font-weight:500;padding:3px 10px;border-radius:20px;margin-bottom:10px;letter-spacing:.05em;text-transform:uppercase}
+.panel-hd h2{font-family:var(--serif);font-size:30px;font-weight:400;color:var(--plum);line-height:1.2}
+.panel-hd p{color:var(--muted);font-size:13px;margin-top:5px}
+.grid{display:grid;gap:18px}
+.cols-2{grid-template-columns:1fr 1fr}
+.cols-3{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.field input,.field select,.field textarea{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:10px 14px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--mauve);box-shadow:0 0 0 3px rgba(155,110,116,.12)}
+.field textarea{resize:vertical;min-height:88px;line-height:1.6}
+.field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239b6e74' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.divider{height:1px;background:var(--border);margin:22px 0}
+.phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.phase-card{border:1.5px solid var(--border);border-radius:var(--r);padding:13px 14px;cursor:pointer;transition:all .2s;background:var(--white)}
+.phase-card:hover{border-color:var(--mauve);background:var(--mauve-lt)}
+.phase-card.sel{border-color:var(--plum);background:var(--mauve-lt);box-shadow:0 0 0 3px rgba(75,19,58,.07)}
+.phase-card .ph-num{font-size:10px;font-weight:500;color:var(--mauve);letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.phase-card .ph-name{font-size:13px;color:var(--plum);font-weight:500;line-height:1.3}
+.list-wrap{display:flex;flex-direction:column;gap:7px}
+.list-item{display:flex;align-items:center;gap:8px;background:var(--white);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;transition:border-color .2s}
+.list-item:focus-within{border-color:var(--mauve)}
+.list-item input[type=text]{flex:1;border:none;background:transparent;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;padding:0}
+.list-item .obs-sep{border-left:1px solid var(--border);padding-left:10px;min-width:120px}
+.list-item .obs-sep input{font-size:12.5px;color:var(--muted)}
+.drag-handle{color:var(--border);cursor:grab;font-size:15px;flex-shrink:0;line-height:1}
+.btn-rm{background:none;border:none;cursor:pointer;color:var(--border);font-size:18px;flex-shrink:0;transition:color .2s;line-height:1;padding:0 2px}
+.btn-rm:hover{color:var(--mauve)}
+.alert-cards{display:flex;flex-direction:column;gap:14px}
+.alert-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:18px 20px;border-left:3px solid var(--mauve)}
+.alert-num{font-size:11px;font-weight:500;color:var(--mauve);letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.alert-num .dot{width:18px;height:18px;border-radius:50%;background:var(--plum);color:var(--white);font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.plan-cat{margin-bottom:26px}
+.cat-label{font-size:11px;font-weight:500;color:var(--plum);letter-spacing:.07em;text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.cat-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.btn-add{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:var(--linen-lt);border:1.5px dashed var(--linen);border-radius:8px;cursor:pointer;color:var(--mauve);font-size:13px;font-family:var(--sans);transition:all .2s;margin-top:6px}
+.btn-add:hover{background:var(--mauve-lt);border-color:var(--mauve)}
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.review-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:15px 18px}
+.review-card h4{font-size:11px;font-weight:500;color:var(--mauve);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px}
+.review-val{font-family:var(--serif);font-size:18px;color:var(--plum)}
+.review-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.review-list{list-style:none;display:flex;flex-direction:column;gap:3px}
+.review-list li{font-size:12.5px;color:var(--text);padding-left:12px;position:relative}
+.review-list li::before{content:'·';position:absolute;left:0;color:var(--mauve)}
+.panel-ft{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:22px;border-top:1px solid var(--border)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:14px;font-weight:500;border:none;transition:all .2s}
+.btn-sec{background:var(--linen-lt);color:var(--mauve);border:1.5px solid var(--border)}
+.btn-sec:hover{background:var(--mauve-lt);border-color:var(--mauve)}
+.btn-pri{background:var(--plum);color:var(--white)}
+.btn-pri:hover{background:var(--burg)}
+.btn-gen{background:var(--plum);color:var(--white);padding:13px 32px;font-size:15px;box-shadow:0 2px 16px rgba(75,19,58,.18)}
+.btn-gen:hover:not(:disabled){background:var(--burg);transform:translateY(-1px);box-shadow:0 4px 24px rgba(75,19,58,.22)}
+.btn-gen:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--white);border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn-gen.loading .spinner{display:block}
+.btn-gen.loading .lbl{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--plum);color:var(--white);padding:11px 22px;border-radius:8px;font-size:13.5px;opacity:0;transition:all .3s;pointer-events:none;z-index:99;box-shadow:0 8px 32px rgba(75,19,58,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#7a1f1f}
+@media(max-width:768px){
+  .app{grid-template-columns:1fr}.sidebar{display:none}
+  .main{padding:24px 18px 60px}
+  .cols-2,.cols-3,.phase-grid,.review-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">Isa Bonfiglioli</div>
+    <div class="sb-tagline">Nutrição Gestacional</div>
+  </div>
+  <div class="sb-progress"><div class="sb-progress-fill" id="progFill" style="width:16%"></div></div>
+  <nav id="sideNav">
+    <div class="nav-item active" data-s="1" onclick="goTo(1)"><span class="nav-dot">1</span>Dados da Paciente</div>
+    <div class="nav-item" data-s="2" onclick="goTo(2)"><span class="nav-dot">2</span>Fase Gestacional</div>
+    <div class="nav-item" data-s="3" onclick="goTo(3)"><span class="nav-dot">3</span>Checklist de Exames</div>
+    <div class="nav-item" data-s="4" onclick="goTo(4)"><span class="nav-dot">4</span>Alertas de Risco</div>
+    <div class="nav-item" data-s="5" onclick="goTo(5)"><span class="nav-dot">5</span>Plano de Cuidado</div>
+    <div class="nav-item" data-s="6" onclick="goTo(6)"><span class="nav-dot">6</span>Revisar e Gerar</div>
+  </nav>
+  <div class="sb-footer">Preencha todas as seções<br>e clique em <em>Gerar PDF</em><br>para baixar o material.</div>
+</aside>
+
+<main class="main">
+
+<section class="section active" id="s1">
+  <div class="panel-hd">
+    <div class="step-pill">Passo 1 de 6</div>
+    <h2>Dados da Paciente</h2>
+    <p>Informações gerais que aparecem na capa e cabeçalho do PDF.</p>
+  </div>
+  <div class="grid cols-2">
+    <div class="field"><label>ID da Paciente</label><input id="fId" type="text" placeholder="PAC003" value="PAC003"/></div>
+    <div class="field"><label>Data da Consulta</label><input id="fDate" type="date"/></div>
+  </div>
+  <div class="divider"></div>
+  <div class="field"><label>Nome Completo</label><input id="fName" type="text" placeholder="Nome completo da paciente"/></div>
+  <div class="grid cols-3" style="margin-top:18px">
+    <div class="field"><label>Idade (opcional)</label><input id="fAge" type="number" placeholder="—" min="14" max="60"/></div>
+    <div class="field"><label>Semanas de Gestação</label><input id="fWeeks" type="number" placeholder="0" min="0" max="45"/></div>
+    <div class="field"><label>Plano de Acompanhamento</label>
+      <select id="fPlan"><option>Trimestral</option><option>Semestral</option><option>Pontual</option></select>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="field"><label>Mensagem personalizada de boas-vindas</label>
+    <textarea id="fWelcome" placeholder="Com base na nossa teleconsulta, preparei este guia especialmente para você..."></textarea>
+  </div>
+  <div class="panel-ft"><span></span><button class="btn btn-pri" onclick="goTo(2)">Próximo →</button></div>
+</section>
+
+<section class="section" id="s2">
+  <div class="panel-hd">
+    <div class="step-pill">Passo 2 de 6</div>
+    <h2>Fase Gestacional</h2>
+    <p>Define a linha do tempo, pontos críticos e descrição do diagnóstico no PDF.</p>
+  </div>
+  <div class="phase-grid" id="phaseGrid">
+    <div class="phase-card" data-ph="Pré Gestação" onclick="selPhase(this)"><div class="ph-num">Pré</div><div class="ph-name">Pré-Gestação</div></div>
+    <div class="phase-card sel" data-ph="1º Trimestre" onclick="selPhase(this)"><div class="ph-num">Semanas 1–13</div><div class="ph-name">1º Trimestre</div></div>
+    <div class="phase-card" data-ph="2º Trimestre" onclick="selPhase(this)"><div class="ph-num">Semanas 14–27</div><div class="ph-name">2º Trimestre</div></div>
+    <div class="phase-card" data-ph="3º Trimestre" onclick="selPhase(this)"><div class="ph-num">Semanas 28–40</div><div class="ph-name">3º Trimestre</div></div>
+    <div class="phase-card" data-ph="Puerpério e Amamentação" onclick="selPhase(this)"><div class="ph-num">Pós-parto</div><div class="ph-name">Puerpério e Amamentação</div></div>
+    <div class="phase-card" data-ph="Emagrecimento Pós-Parto" onclick="selPhase(this)"><div class="ph-num">Pós-parto</div><div class="ph-name">Emagrecimento Pós-Parto</div></div>
+  </div>
+  <div class="panel-ft">
+    <button class="btn btn-sec" onclick="goTo(1)">← Voltar</button>
+    <button class="btn btn-pri" onclick="goTo(3)">Próximo →</button>
+  </div>
+</section>
+
+<section class="section" id="s3">
+  <div class="panel-hd">
+    <div class="step-pill">Passo 3 de 6</div>
+    <h2>Checklist de Exames</h2>
+    <p>Todos os exames aparecerão com checkbox vazio para a paciente marcar conforme realiza.</p>
+  </div>
+  <div class="list-wrap" id="examList"></div>
+  <button class="btn-add" onclick="addExam()">+ Adicionar exame</button>
+  <div class="panel-ft">
+    <button class="btn btn-sec" onclick="goTo(2)">← Voltar</button>
+    <button class="btn btn-pri" onclick="goTo(4)">Próximo →</button>
+  </div>
+</section>
+
+<section class="section" id="s4">
+  <div class="panel-hd">
+    <div class="step-pill">Passo 4 de 6</div>
+    <h2>Alertas de Risco Nutricional</h2>
+    <p>Até 3 alertas personalizados com base no que foi relatado na teleconsulta.</p>
+  </div>
+  <div class="alert-cards" id="alertCards"></div>
+  <button class="btn-add" id="btnAddAlert" onclick="addAlert()">+ Adicionar alerta</button>
+  <div class="panel-ft">
+    <button class="btn btn-sec" onclick="goTo(3)">← Voltar</button>
+    <button class="btn btn-pri" onclick="goTo(5)">Próximo →</button>
+  </div>
+</section>
+
+<section class="section" id="s5">
+  <div class="panel-hd">
+    <div class="step-pill">Passo 5 de 6</div>
+    <h2>Planejamento do Cuidado</h2>
+    <p>Suplementação, alimentação, exames a monitorar e passo a passo do plano.</p>
+  </div>
+  <div id="planSecs"></div>
+  <div class="panel-ft">
+    <button class="btn btn-sec" onclick="goTo(4)">← Voltar</button>
+    <button class="btn btn-pri" onclick="goTo(6)">Revisar →</button>
+  </div>
+</section>
+
+<section class="section" id="s6">
+  <div class="panel-hd">
+    <div class="step-pill">Passo 6 de 6</div>
+    <h2>Revisar e Gerar PDF</h2>
+    <p>Confirme as informações antes de gerar o material.</p>
+  </div>
+  <div id="reviewArea"></div>
+  <div class="panel-ft" style="flex-direction:column;align-items:center;gap:12px">
+    <button class="btn btn-gen" id="btnGen" onclick="generate()">
+      <span class="lbl">🌸&nbsp; Gerar PDF da Paciente</span>
+      <span class="spinner"></span>
+    </button>
+    <button class="btn btn-sec" onclick="goTo(1)" style="font-size:12px;padding:7px 16px">Editar dados</button>
+  </div>
+</section>
+
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS=["Suplementação","Alimentação","Exame Monitorar","Passo do Plano"];
+const ICONS=["💊","🥗","🔬","🗓️"];
+let step=1,exams=[],alerts=[];
+let plan={"Suplementação":[],"Alimentação":[],"Exame Monitorar":[],"Passo do Plano":[]};
+let _uid=Date.now();
+function uid(){return ++_uid;}
+function v(id){return(document.getElementById(id)||{}).value||"";}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function upd(arr,id,f,val){const o=arr.find(x=>x.id===id);if(o)o[f]=val;}
+function updPlan(cat,id,f,v2){const i=plan[cat].find(x=>x.id===id);if(i)i[f]=v2;}
+function toast(msg,type=""){const t=document.getElementById("toast");t.textContent=msg;t.className="toast show"+(type?" "+type:"");setTimeout(()=>t.className="toast",3200);}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("fDate").value=new Date().toISOString().split("T")[0];
+  ["Hemograma completo","Glicemia de jejum","Ferritina sérica","25-OH Vitamina D","TSH e T4 livre","Urina rotina (EAS)"].forEach(e=>addExam(e));
+  addAlert();addAlert();addAlert();
+  addPlanItem("Suplementação","");addPlanItem("Alimentação","");addPlanItem("Exame Monitorar","");addPlanItem("Passo do Plano","","");
+  renderPlan();
+});
+
+function goTo(n){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById("s"+n).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(el=>{
+    const s=+el.dataset.s;
+    el.classList.toggle("active",s===n);el.classList.toggle("done",s<n);
+  });
+  document.getElementById("progFill").style.width=`${(n/6)*100}%`;
+  step=n;if(n===6)buildReview();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function selPhase(el){document.querySelectorAll(".phase-card").forEach(c=>c.classList.remove("sel"));el.classList.add("sel");}
+function getPhase(){const s=document.querySelector(".phase-card.sel");return s?s.dataset.ph:"1º Trimestre";}
+
+function addExam(name=""){exams.push({id:uid(),name,obs:""});renderExams();}
+function rmExam(id){exams=exams.filter(e=>e.id!==id);renderExams();}
+function renderExams(){
+  document.getElementById("examList").innerHTML=exams.map(e=>`
+    <div class="list-item">
+      <span class="drag-handle">⠿</span>
+      <input type="text" placeholder="Nome do exame" value="${esc(e.name)}" oninput="upd(exams,${e.id},'name',this.value)"/>
+      <div class="obs-sep"><input type="text" placeholder="Observação (opcional)" value="${esc(e.obs)}" oninput="upd(exams,${e.id},'obs',this.value)"/></div>
+      <button class="btn-rm" onclick="rmExam(${e.id})">×</button>
+    </div>`).join("");
+}
+
+function addAlert(title="",text=""){if(alerts.length>=3){toast("Máximo de 3 alertas.","err");return;}alerts.push({id:uid(),title,text});renderAlerts();}
+function rmAlert(id){alerts=alerts.filter(a=>a.id!==id);renderAlerts();}
+function renderAlerts(){
+  document.getElementById("alertCards").innerHTML=alerts.map((a,i)=>`
+    <div class="alert-card">
+      <div class="alert-num"><span class="dot">${i+1}</span>Alerta ${i+1}
+        <button class="btn-rm" style="margin-left:auto" onclick="rmAlert(${a.id})">×</button>
+      </div>
+      <div class="grid"><div class="field">
+        <label>Título do alerta</label>
+        <input type="text" value="${esc(a.title)}" placeholder="Ex: Risco de Diabetes Gestacional" oninput="upd(alerts,${a.id},'title',this.value)"/>
+      </div></div>
+      <div class="field" style="margin-top:12px">
+        <label>Descrição detalhada</label>
+        <textarea placeholder="Descreva o risco e as orientações para a paciente..." oninput="upd(alerts,${a.id},'text',this.value)">${esc(a.text)}</textarea>
+      </div>
+    </div>`).join("");
+  document.getElementById("btnAddAlert").style.display=alerts.length>=3?"none":"inline-flex";
+}
+
+function addPlanItem(cat,text="",label=""){plan[cat].push({id:uid(),text,label});}
+function rmPlanItem(cat,id){plan[cat]=plan[cat].filter(i=>i.id!==id);renderPlan();}
+function renderPlan(){
+  document.getElementById("planSecs").innerHTML=CATS.map((cat,ci)=>`
+    <div class="plan-cat">
+      <div class="cat-label">${ICONS[ci]} ${cat}</div>
+      <div class="list-wrap">
+        ${plan[cat].map(item=>`
+          <div class="list-item">
+            <input type="text" placeholder="Descrição do item" value="${esc(item.text)}" oninput="updPlan('${cat}',${item.id},'text',this.value)"/>
+            ${cat==="Passo do Plano"?`<div class="obs-sep"><input type="text" placeholder="Prazo (ex: Semana 1–2)" value="${esc(item.label)}" oninput="updPlan('${cat}',${item.id},'label',this.value)"/></div>`:""}
+            <button class="btn-rm" onclick="rmPlanItem('${cat}',${item.id})">×</button>
+          </div>`).join("")}
+      </div>
+      <button class="btn-add" onclick="addPlanItem('${cat}');renderPlan()">+ Adicionar</button>
+    </div>`).join("");
+}
+
+function buildReview(){
+  const name=v("fName")||"—",phase=getPhase(),weeks=v("fWeeks"),date=v("fDate"),age=v("fAge"),planT=v("fPlan");
+  const nEx=exams.filter(e=>e.name.trim()).length,nAl=alerts.filter(a=>a.title.trim()).length,nPl=Object.values(plan).flat().filter(i=>i.text.trim()).length;
+  const ageStr=age?`${age} anos · `:"";
+  document.getElementById("reviewArea").innerHTML=`
+    <div class="review-grid">
+      <div class="review-card"><h4>Paciente</h4><div class="review-val">${name}</div><div class="review-sub">${ageStr}${date||"—"}</div></div>
+      <div class="review-card"><h4>Fase Gestacional</h4><div class="review-val">${phase}</div><div class="review-sub">${weeks?weeks+" semanas":""}</div></div>
+      <div class="review-card"><h4>Plano</h4><div class="review-val">${planT}</div></div>
+      <div class="review-card"><h4>Resumo do Conteúdo</h4><ul class="review-list"><li>${nEx} exame${nEx!==1?"s":""} no checklist</li><li>${nAl} alerta${nAl!==1?"s":""} de risco</li><li>${nPl} item${nPl!==1?"s":""} no plano</li></ul></div>
+    </div>
+    ${alerts.filter(a=>a.title.trim()).map((a,i)=>`
+      <div class="review-card" style="margin-bottom:10px;border-left:3px solid var(--mauve)">
+        <h4>Alerta ${i+1}</h4>
+        <div style="font-weight:500;color:var(--plum);margin-bottom:3px">${esc(a.title)}</div>
+        <div style="font-size:12.5px;color:var(--muted)">${esc(a.text).substring(0,160)}${a.text.length>160?"…":""}</div>
+      </div>`).join("")}`;
+}
+
+async function generate(){
+  const btn=document.getElementById("btnGen");
+  btn.classList.add("loading");btn.disabled=true;
+  const dateRaw=v("fDate");
+  const dateFmt=dateRaw?dateRaw.split("-").reverse().join("/"):"";
+  const payload={
+    id:v("fId")||"PAC000",name:v("fName"),age:v("fAge")||null,date:dateFmt,
+    phase:getPhase(),weeks:v("fWeeks"),plan_type:v("fPlan"),welcome_msg:v("fWelcome"),
+    exams:exams.filter(e=>e.name.trim()).map(e=>e.obs.trim()?`${e.name} (${e.obs})`:e.name),
+    alerts:alerts.filter(a=>a.title.trim()).map(a=>({title:a.title,text:a.text})),
+    plan_items:Object.entries(plan).flatMap(([cat,items])=>items.filter(i=>i.text.trim()).map(i=>({category:cat,text:i.text,label:i.label||""}))),
+  };
+  try{
+    const res=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    if(!res.ok){const e=await res.json();throw new Error(e.error||"Erro");}
+    const blob=await res.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;
+    a.download=`${payload.id}_${(payload.name||"paciente").replace(/\s+/g,"_")}.pdf`;
+    a.click();URL.revokeObjectURL(url);
+    toast("✅ PDF gerado e baixado com sucesso!");
+  }catch(e){toast("Erro ao gerar o PDF. Verifique o servidor.","err");console.error(e);}
+  finally{btn.classList.remove("loading");btn.disabled=false;}
+}
+</script>
+</body>
+</html>
